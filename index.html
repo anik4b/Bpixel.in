@@ -311,7 +311,17 @@
 			pointer-events: none;
 			z-index: 99999999; /* so that it stays on top of all other elements */
 		}
+		
+		.mouse-tracker {
+		display: none;
+		}
 
+		@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+			.mouse-tracker {
+			display: block;
+			}
+		}
+		
         @keyframes rotate {
             from {
                 transform: rotate(0deg);
@@ -966,7 +976,7 @@
 		const preloader = document.getElementById('preloader');
 		if (!preloader) return;
 
-		const minDisplayTime = 2000;
+		const minDisplayTime = 1000;
 		const elapsedTime = performance.now();
 		const remainingTime = Math.max(0, minDisplayTime - elapsedTime);
 
@@ -1082,58 +1092,55 @@
         }
       }
     });
-
-	const coords = { x: 0, y: 0 };
+		
+// Mouse tracer fire animation with desktop only 
+const desktopQuery = window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)");
+const coords = { x: 0, y: 0 };
 const circles = document.querySelectorAll(".circle");
 
 const colors = [
-  "#ffb56b",
-  "#fdaf69",
-  "#f89d63",
-  "#f59761",
-  "#ef865e",
-  "#ec805d",
-  "#e36e5c",
-  "#df685c",
-  "#d5585c",
-  "#d1525c",
-  "#c5415d",
-  "#c03b5d",
-  "#b22c5e",
-  "#ac265e",
-  "#9c155f",
-  "#950f5f",
-  "#830060",
-  "#7c0060",
-  "#680060",
-  "#60005f",
-  "#48005f",
-  "#3d005e"
+  "#ffb56b", "#fdaf69", "#f89d63", "#f59761", "#ef865e", "#ec805d",
+  "#e36e5c", "#df685c", "#d5585c", "#d1525c", "#c5415d", "#c03b5d",
+  "#b22c5e", "#ac265e", "#9c155f", "#950f5f", "#830060", "#7c0060",
+  "#680060", "#60005f", "#48005f", "#3d005e"
 ];
 
-circles.forEach(function (circle, index) {
-  circle.x = 0;
-  circle.y = 0;
-  circle.style.backgroundColor = colors[index % colors.length];
-});
+let isInitialized = false;
+let isRunning = false;
+let animationFrameId = null;
 
-window.addEventListener("mousemove", function(e){
+function handleMouseMove(e) {
   coords.x = e.clientX;
   coords.y = e.clientY;
-  
-});
+}
+
+function setCirclesVisible(visible) {
+  circles.forEach((circle) => {
+    circle.style.display = visible ? "" : "none";
+  });
+}
+
+function initCircles() {
+  if (isInitialized) return;
+  circles.forEach(function (circle, index) {
+    circle.x = 0;
+    circle.y = 0;
+    circle.style.backgroundColor = colors[index % colors.length];
+  });
+  isInitialized = true;
+}
 
 function animateCircles() {
-  
+  if (!isRunning) return;
+
   let x = coords.x;
   let y = coords.y;
-  
+
   circles.forEach(function (circle, index) {
     circle.style.left = x - 12 + "px";
     circle.style.top = y - 12 + "px";
-    
     circle.style.scale = (circles.length - index) / circles.length;
-    
+
     circle.x = x;
     circle.y = y;
 
@@ -1141,12 +1148,40 @@ function animateCircles() {
     x += (nextCircle.x - x) * 0.3;
     y += (nextCircle.y - y) * 0.3;
   });
- 
-  requestAnimationFrame(animateCircles);
+
+  animationFrameId = requestAnimationFrame(animateCircles);
 }
 
-animateCircles();
-		
-    </script>
+function startTracker() {
+  if (isRunning || circles.length === 0) return;
+  initCircles();
+  setCirclesVisible(true);
+  isRunning = true;
+  window.addEventListener("mousemove", handleMouseMove);
+  animationFrameId = requestAnimationFrame(animateCircles);
+}
+
+function stopTracker() {
+  isRunning = false;
+  window.removeEventListener("mousemove", handleMouseMove);
+  if (animationFrameId !== null) {
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
+  }
+  setCirclesVisible(false);
+}
+
+function syncTrackerWithViewport() {
+  if (desktopQuery.matches) {
+    startTracker();
+  } else {
+    stopTracker();
+  }
+}
+
+syncTrackerWithViewport();
+desktopQuery.addEventListener("change", syncTrackerWithViewport);
+	
+</script>
 </body>
 </html>
