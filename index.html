@@ -322,9 +322,67 @@
 		display: none;
 		}
 
+		#back-to-top {
+		position: fixed;
+		bottom: 24px;
+		right: 24px;
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		background-color: #1e293b;
+		color: #ffffff;
+		border: none;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+		z-index: 9999;
+
+		/* Hidden by default */
+		opacity: 0;
+		visibility: hidden;
+		transform: translateY(12px);
+		transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s, background-color 0.2s;
+		}
+
+		#back-to-top.visible {
+		opacity: 1;
+		visibility: visible;
+		transform: translateY(0);
+		}
+
+		#back-to-top:hover {
+		background-color: #3b82f6;
+		transform: translateY(-2px);
+		}
+		
+		 /* Progress bar styling */
+		.scroll-progress {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 4px;
+		background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+		transform-origin: left;
+		transform: scaleX(0);
+		z-index: 9999;
+
+		/* Link animation to root scroll */
+		animation: grow-progress linear forwards;
+		animation-timeline: scroll(root block);
+		}
+		
 		@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
 			.mouse-tracker {
 			display: block;
+			}
+		}
+
+		@keyframes grow-progress {
+		to {
+			transform: scaleX(1);
 			}
 		}
 		
@@ -358,7 +416,9 @@
             </div>
         </div>
     </div>
-
+	
+	<div class="scroll-progress"></div>
+	
     <!-- Header / Navigation -->
     <header class="sticky top-0 z-50 backdrop-blur-md border-b transition-all duration-300" style="background-color: var(--header-bg); border-color: var(--border-color);">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
@@ -952,6 +1012,13 @@
     </div>
   </div>
 
+	<!-- Button -->
+	<button id="back-to-top" aria-label="Scroll to top" title="Back to top">
+	  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 15l-6-6-6 6"/>
+ 	 </svg>
+	</button> 
+	
 	<div class="circle"></div>
 	<div class="circle"></div>
 	<div class="circle"></div>
@@ -1103,6 +1170,16 @@
     document.addEventListener('contextmenu', function (event) {
       event.preventDefault();
     });
+
+	//Back to Top Function
+	const backToTopBtn = document.getElementById('back-to-top');
+	window.addEventListener('scroll', () => {
+    backToTopBtn.classList.toggle('visible', window.scrollY > 300);
+	}, { passive: true });
+
+	backToTopBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+	});
 		
 	// Mouse tracer fire animation with desktop only 
 	const desktopQuery = window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)");
